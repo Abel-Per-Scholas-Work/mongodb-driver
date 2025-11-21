@@ -5,7 +5,7 @@ const morgan = require("morgan");
 require("dotenv").config();
 
 //commecting to MONGO DB
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 // Replace this with your own connection string
 const uri = process.env.MONGO_URI;
@@ -48,6 +48,27 @@ app.get("/api/songs", async (req, res) => {
 		const cursor = await client.db("rtt-54").collection("songs").find({});
 		//Parse the data to an array
 		const results = await cursor.toArray();
+		//Send the data back to client
+		res.json(results);
+	} catch (error) {
+		console.log(error);
+	}
+});
+/**
+ * GET api/songs/:id
+ * return a list of songs
+ */
+app.get("/api/songs/:id", async (req, res) => {
+	try {
+		const { id } = req.params;
+		//Query data from our collection
+		const cursor = await client
+			.db("rtt-54")
+			.collection("songs")
+			.find({ _id: new ObjectId(id) });
+		//Parse the data to an array
+		const results = await cursor.toArray();
+		console.log(results);
 		//Send the data back to client
 		res.json(results);
 	} catch (error) {
